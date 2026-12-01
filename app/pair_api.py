@@ -404,10 +404,11 @@ async def yandex(request: Request, background: BackgroundTasks,
             return {"jsonrpc": "2.0", "id": payload.get("id"), "result": result}
         return result
     except (ValueError, TypeError, ValidationError) as exc:
-        # Диагностика: без сырого тела непонятно, какое поле не прошло.
+        # Диагностика без содержимого анкеты: только причина и имена полей.
         try:
+            fields = sorted((payload or {}).get("params", {}).keys()) if isinstance(payload, dict) else []
             print("yandex_reject", type(exc).__name__, str(exc)[:300],
-                  "body=" + body[:1200].decode("utf-8", "replace"), flush=True)
+                  "fields=" + ",".join(fields), flush=True)
         except Exception:
             pass
         if isinstance(role, str) and role in yandex_form_ids():

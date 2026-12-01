@@ -198,7 +198,8 @@ def receive(payload: SurveyInput, background: BackgroundTasks,
 
 # ---------------------------------------------------------------- формы в Яндексе
 # Наша форма собрана по структуре заказчика: служебные поля с префиксом s_,
-# открытые ответы q_, а все оценки приходят одной сеткой f_review строками
+# открытые ответы q_, а все оценки приходят одной сеткой (f_review, f_pulse_*)
+# строками
 # «"критерий": оценка». Здесь она приводится к каноническому виду.
 
 _INTERN_GRID = {
@@ -270,7 +271,10 @@ def canonical_yandex_params(params: dict, response_id: object = None) -> dict:
         "department": params.get("s_direction"),
         "role": role,
         "month": params.get("s_month") if params.get("s_month") is not None else params.get("month"),
-        "ratings": parse_rating_grid(params.get("f_review"), role),
+        "ratings": parse_rating_grid(
+            params.get("f_review") or params.get("f_pulse_mentor") or params.get("f_pulse_intern"),
+            role,
+        ),
         "texts": texts,
         "response_id": response_id if response_id is not None else params.get("response_id"),
     }

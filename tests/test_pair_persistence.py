@@ -547,3 +547,16 @@ def test_yandex_customer_mentor_form(client, monkeypatch):
     assert record["ratings"] == {"clarity": 4, "quality": 4, "autonomy": 2,
                                  "deadlines": 5, "initiative": 3, "team": 3}
     assert record["texts"] == {"comment": "Работает ровно", "attention": "Мало самостоятельности"}
+
+
+def test_yandex_mentor_form_with_renamed_grid(client, monkeypatch):
+    fake_ml(monkeypatch)
+    payload = {"jsonrpc": "2.0", "method": "submit", "id": 763457799, "params": {
+        "s_mentor_id": "Н-001", "s_mentor": "Н-001", "s_intern_id": "СТ-001", "s_name": "СТ-001",
+        "s_direction": "Технический блок", "s_month": "Месяц 3", "s_role": "mentor",
+        "f_pulse_mentor": MENTOR_GRID, "q_comment": "Ровно", "q_attention": "Нет"}}
+    first = client.post("/api/v2/forms/yandex", json=payload).json()
+    assert first["result"]["status"] == "accepted", first
+    record = [r for r in current_records() if r["role"] == "mentor"][-1]
+    assert record["ratings"] == {"clarity": 4, "quality": 4, "autonomy": 2,
+                                 "deadlines": 5, "initiative": 3, "team": 3}
